@@ -2,7 +2,7 @@ fetcher:
     max_age_days: 30
     max_pages: 3
     interval: "0 */2 * * *" # 支持 cron 表达式或 Go duration（如 "2h"）
-    category_paths:
+    eleduck_category_paths:
         - "/categories/5?sort=new"
         - "/categories/22?sort=new"
 
@@ -25,9 +25,8 @@ processor:
     keywords:
         - "远程"
         - "remote"
-    prompt_template: |
-        你是资深 HR，请分析以下职位文本并输出结论：{{TEXT}}。可选标签：{{TAGS}}。
-    tag_candidates:
+    prompt_template: 你是资深 HR，请分析以下职位的 JD 信息并输出结论：{{TEXT}}。
+    tag_candidates: # 仅用于页面标签筛选，不会传给 LLM
         - "后端开发工程师"
         - "前端开发工程师"
         - "全栈开发工程师"
@@ -40,11 +39,6 @@ processor:
         - "$1000 ~ $5000"
         - "$5000 ~ $10000"
         - ">$10000"
-    role_categories:
-        - "后端开发工程师"
-        - "前端开发工程师"
-        - "全栈开发工程师"
-        - "其他"
     language_options:
         - "英语"
         - "日语"

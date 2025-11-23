@@ -102,7 +102,6 @@ func main() {
 		TagCandidates:   cfg.Processor.TagCandidates,
 		EmploymentTypes: cfg.Processor.EmploymentTypes,
 		SalaryRanges:    cfg.Processor.SalaryRanges,
-		RoleCategories:  cfg.Processor.RoleCategories,
 		LanguageOptions: cfg.Processor.LanguageOptions,
 		Channels:        cfg.Subscription.AllowedChannels,
 	}

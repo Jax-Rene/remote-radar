@@ -20,10 +20,10 @@ import (
 
 // Config 定义抓取配置。
 type Config struct {
-	MaxAgeDays    int      `yaml:"max_age_days" json:"max_age_days"`
-	MaxPages      int      `yaml:"max_pages" json:"max_pages"`
-	Interval      string   `yaml:"interval" json:"interval"`
-	CategoryPaths []string `yaml:"category_paths" json:"category_paths"`
+	MaxAgeDays           int      `yaml:"max_age_days" json:"max_age_days"`
+	MaxPages             int      `yaml:"max_pages" json:"max_pages"`
+	Interval             string   `yaml:"interval" json:"interval"`
+	EleduckCategoryPaths []string `yaml:"eleduck_category_paths" json:"eleduck_category_paths"`
 }
 
 // JobFetcher 抓取统一接口。
@@ -52,7 +52,7 @@ func NewEleduckFetcher(baseURL string, cfg Config, client *http.Client) *Eleduck
 	if cfg.MaxAgeDays <= 0 {
 		cfg.MaxAgeDays = 30
 	}
-	categoryPaths := normalizeCategoryPaths(cfg.CategoryPaths)
+	categoryPaths := normalizeEleduckCategoryPaths(cfg.EleduckCategoryPaths)
 	return &EleduckFetcher{
 		baseURL:       strings.TrimSuffix(baseURL, "/"),
 		categoryPaths: categoryPaths,
@@ -219,7 +219,7 @@ func (e *EleduckFetcher) logf(format string, args ...any) {
 	e.logger.Printf(format, args...)
 }
 
-func normalizeCategoryPaths(paths []string) []string {
+func normalizeEleduckCategoryPaths(paths []string) []string {
 	clean := make([]string, 0, len(paths))
 	for _, p := range paths {
 		p = strings.TrimSpace(p)

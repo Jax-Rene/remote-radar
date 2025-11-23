@@ -425,7 +425,7 @@ func TestEleduckFetchCapturesRawAttributes(t *testing.T) {
 		}}),
 	}, &atomic.Int32{})
 
-	cfg := Config{MaxPages: 1, MaxAgeDays: 30, CategoryPaths: []string{"/categories/5?sort=new"}}
+	cfg := Config{MaxPages: 1, MaxAgeDays: 30, EleduckCategoryPaths: []string{"/categories/5?sort=new"}}
 	fetcher := NewEleduckFetcher("http://example.com", cfg, &http.Client{Transport: rt})
 	fetcher.now = func() time.Time { return now }
 

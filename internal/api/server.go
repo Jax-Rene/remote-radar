@@ -37,7 +37,6 @@ type MetaResponse struct {
 	TagCandidates   []string `json:"tag_candidates"`
 	EmploymentTypes []string `json:"employment_types"`
 	SalaryRanges    []string `json:"salary_ranges"`
-	RoleCategories  []string `json:"role_categories"`
 	LanguageOptions []string `json:"language_options"`
 	Channels        []string `json:"channels"`
 }

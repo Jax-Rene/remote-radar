@@ -18,7 +18,6 @@ type Config struct {
 	TagCandidates   []string       `yaml:"tag_candidates" json:"tag_candidates"`
 	EmploymentTypes []string       `yaml:"employment_types" json:"employment_types"`
 	SalaryRanges    []string       `yaml:"salary_ranges" json:"salary_ranges"`
-	RoleCategories  []string       `yaml:"role_categories" json:"role_categories"`
 	LanguageOptions []string       `yaml:"language_options" json:"language_options"`
 	BatchSize       int            `yaml:"batch_size" json:"batch_size"`
 	Deepseek        DeepseekConfig `yaml:"deepseek" json:"deepseek"`
@@ -125,22 +124,38 @@ func (p *Processor) buildPrompt(raw model.RawJob, text string) string {
 	if template == "" {
 		template = defaultPrompt
 	}
-	tagList := strings.Join(p.cfg.TagCandidates, ", ")
+	employmentList := strings.Join(p.cfg.EmploymentTypes, ", ")
+	salaryList := strings.Join(p.cfg.SalaryRanges, ", ")
+	languageList := strings.Join(p.cfg.LanguageOptions, ", ")
 	prompt := strings.ReplaceAll(template, "{{TEXT}}", text)
-	prompt = strings.ReplaceAll(prompt, "{{TAGS}}", tagList)
 
-	instructions := `\n请严格输出 JSON，对象字段:{"is_remote":bool,"summary":string,"verdict":string,"employment_type":string,"salary_range":string,"role_category":string,"language_requirement":string,"score":int,"tags":string数组,"skill_tags":string数组}.`
+	instructions := fmt.Sprintf(`\n请严格输出 JSON，对象字段:{"is_remote":bool,"summary":string,"verdict":string,"employment_type":string,"salary_range":string,"role_category":string,"language_requirement":string,"score":int,"tags":string数组,"skill_tags":string数组}。role_category 请根据岗位归纳，salary_range 必须限定在[%s]，employment_type 必须限定在[%s]，language_requirement 必须限定在[%s]。verdict 字段需要给出是否建议投递的理由，score 为 0-5 的整数分，5 表示职位非常好；tags 字段请根据岗位内容自由归纳，通常为岗位名称，比如“服务端开发工程师”、“产品经理”；skill_tags 字段请列出岗位核心要求的具体技能，比如“Go”、“Docker”。`,
+		salaryList, employmentList, languageList)
 	return prompt + instructions
 }
 
 func (p *Processor) buildJob(raw model.RawJob, payload llmClassification) model.Job {
+	llmTags := datatypes.JSONMap{}
+	if role := strings.TrimSpace(payload.RoleCategory); role != "" {
+		llmTags["role_category"] = role
+	}
+	if salary := strings.TrimSpace(payload.SalaryRange); salary != "" {
+		llmTags["salary_range"] = salary
+	}
+	if emp := strings.TrimSpace(payload.EmploymentType); emp != "" {
+		llmTags["employment_type"] = emp
+	}
+	if lang := strings.TrimSpace(payload.LanguageRequirement); lang != "" {
+		llmTags["language_requirement"] = lang
+	}
+
 	job := model.Job{
 		ID:                  raw.ExternalID,
 		Title:               strings.TrimSpace(raw.Title),
 		Summary:             strings.TrimSpace(payload.Summary),
 		Source:              raw.Source,
 		URL:                 raw.URL,
-		Tags:                raw.Tags,
+		Tags:                llmTags,
 		RawAttributes:       raw.RawPayload,
 		PublishedAt:         raw.PublishedAt,
 		EmploymentType:      payload.EmploymentType,
@@ -196,7 +211,7 @@ func clampScore(score int) int {
 	return score
 }
 
-const defaultPrompt = `请作为资深 HR，阅读以下招聘文本并输出结构化判断：\n{{TEXT}}\n可选岗位标签: {{TAGS}}。需要判断岗位是否为远程，并对岗位进行简要总结与打标签。`
+const defaultPrompt = `请作为资深 HR，阅读以下招聘文本并输出结构化判断：\n{{TEXT}}\n需要判断岗位是否为远程工作，并对岗位进行简要总结与打标签。`
 
 // llmClassification 对应 LLM JSON 响应。
 type llmClassification struct {
